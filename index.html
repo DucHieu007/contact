@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RegulsVN</title>
+<link rel="icon" href="avt.jpg" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+/* ==================== NỀN GỐC ==================== */
+body {
+  margin:0; padding:0; text-align:center; overflow-x:hidden;
+  font-family: Arial, sans-serif; color:white; background:black;
+  height:100vh; position:relative;
+}
+.nebula-layer {
+  position:fixed; inset:0; background:url('181365.jpg') no-repeat center/cover;
+  z-index:-3; animation:moveNebula 100s linear infinite; opacity:.5; will-change:background-position;
+}
+@keyframes moveNebula { 0%{background-position:0% 0%;} 50%{background-position:100% 50%;} 100%{background-position:0% 0%;} }
+
+/* ==================== AVATAR + RING ==================== */
+.avatar-wrap { position:relative; display:inline-block; margin-top:50px; }
+.avatar {
+  width:220px; height:220px; border-radius:50%;
+  border:4px solid #fff; box-shadow:0 0 25px #fff;
+  transition:transform .4s, box-shadow .4s; object-fit:cover;
+  position:relative; z-index:1;
+}
+.avatar:hover { transform:scale(1.15) rotate(5deg); box-shadow:0 0 50px #fff; }
+.avatar-ring {
+  position:absolute; inset:-14px; border-radius:50%;
+  filter:blur(10px); z-index:0;
+  background:conic-gradient(from 0deg,#ff6f61,#ff9472,#6fc1ff,#ff6fc1,#ff6f61);
+  animation:spinRing 6s linear infinite; opacity:.9;
+}
+@keyframes spinRing { to { transform:rotate(360deg);} }
+
+/* ==================== CHỮ RAINBOW ==================== */
+@keyframes rainbow {0%{color:#ff0000;}14%{color:#ff7f00;}28%{color:#ffff00;}42%{color:#00ff00;}57%{color:#0000ff;}71%{color:#4b0082;}85%{color:#8b00ff;}100%{color:#ff0000;}}
+h1 { margin-top:20px; font-size:clamp(2.4rem,6vw,3.5em);
+  text-shadow:0 0 15px rgba(255,255,255,.9); animation:rainbow 3s linear infinite; }
+
+/* ==================== SLOGAN & LINK ==================== */
+p.slogan { font-size:1.2em; text-shadow:2px 2px 5px rgba(0,0,0,.7); margin-bottom:14px; }
+
+.links a {
+  display:block; margin:15px auto; padding:15px 30px; width:250px;
+  text-decoration:none; color:white; font-weight:bold; border-radius:30px;
+  background:linear-gradient(45deg,#ff6f61,#ff9472,#6fc1ff,#ff6fc1);
+  background-size:400% 400%; animation:gradientBG 6s ease infinite; transition:.4s;
+}
+.links a:hover { transform:translateY(-6px);}
+.links a i { margin-right:10px; transition:transform .3s; }
+.links a:hover i { transform:rotate(-20deg) scale(1.3);}
+@keyframes gradientBG { 0%{background-position:0% 50%;} 50%{background-position:100% 50%;} 100%{background-position:0% 50%;} }
+
+/* Nút subscribe (để mở popup email) */
+#subscribeBtn {
+  padding:10px 24px; border:none; border-radius:30px; background:#ff6f61; color:white; font-weight:bold;
+  cursor:pointer; box-shadow:0 8px 20px rgba(255,111,97,.35); transition:.25s; margin-bottom:10px;
+}
+#subscribeBtn:hover { transform: translateY(-3px); }
+
+/* ==================== FOOTER ==================== */
+.footer-text { margin:40px 0 60px; font-size:1.1em; text-shadow:1px 1px 3px rgba(0,0,0,.7); }
+
+/* ==================== POPUP EMAIL ==================== */
+.subscribe-popup {
+  display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+  background:rgba(0,0,0,.9); padding:30px; border-radius:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,.5); z-index:1000; color:white; width:min(90vw,420px); text-align:left;
+}
+.subscribe-popup input[type=email]{padding:10px;width:65%;border-radius:20px;border:1px solid #ccc;background:transparent;color:#fff;}
+.subscribe-popup button{padding:10px 16px;border:none;border-radius:20px;background:#ff6f61;color:white;cursor:pointer;margin-left:10px;}
+.close-btn{position:absolute;top:10px;right:15px;cursor:pointer;font-size:1.2em;}
+
+/* ==================== NHẠC NỀN ==================== */
+#musicBtn {
+  position:fixed;top:20px;right:20px;background:#050406;color:white;
+  border:none;width:56px;height:56px;border-radius:50%;cursor:pointer;
+  z-index:1000;font-size:1.2em;display:grid;place-items:center;
+  box-shadow:0 10px 24px rgba(0,0,0,.5);transition:.3s;
+}
+#musicBtn:hover{background:#12100f;transform:scale(1.08);}
+#musicBtn.playing{box-shadow:0 0 0 0 rgba(111,193,255,.8);animation:pulse 1.4s ease-out infinite;}
+@keyframes pulse{to{box-shadow:0 0 0 22px rgba(111,193,255,0);}}
+#musicAura{position:fixed;top:20px;right:20px;width:56px;height:56px;border-radius:50%;pointer-events:none;z-index:999;filter:blur(10px);opacity:0;transition:.2s;background:radial-gradient(circle,rgba(111,193,255,.9),rgba(255,111,193,.6) 60%,transparent 70%);}
+
+/* ==================== SAO RƠI / SAO BĂNG ==================== */
+.star{position:absolute;width:2px;height:2px;background:white;border-radius:50%;opacity:.8;animation:starFall linear infinite;}
+@keyframes starFall{0%{transform:translateY(0);}100%{transform:translateY(110vh);}}
+.shootingStar{position:absolute;width:2px;height:2px;background:white;border-radius:50%;opacity:.9;transform:rotate(-45deg);box-shadow:0 0 6px white;animation:shoot 1s linear forwards;}
+@keyframes shoot{0%{transform:translate(0,0) rotate(-45deg);opacity:1;}100%{transform:translate(100vw,50vh) rotate(-45deg);opacity:0;}}
+
+/* Hina mini */
+#hinaAssistant {
+  position: fixed;
+  top: 25px;
+  left: 25px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  z-index: 1100;
+}
+.hina-avatar {
+  width: 65px; height: 65px;
+  border-radius: 50%;
+  border: 2px solid rgba(180,200,255,0.6);
+  box-shadow: 0 0 20px rgba(150,120,255,0.7);
+  animation: floaty 3s ease-in-out infinite;
+  cursor: pointer;
+}
+@keyframes floaty {0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+.hina-bubble {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.22);
+  color: #fff;
+  font-size: 14px;
+  border-radius: 12px;
+  padding: 8px 12px;
+  opacity: 0;
+  transform: translateY(10px);
+  max-width: 260px;
+  transition: all .35s ease;
+  backdrop-filter: blur(6px);
+}
+.hina-bubble.show {opacity:1; transform:translateY(0);}
+
+/* Hộp chat */
+.hina-chatbox {
+  position: fixed;
+  top: 100px;
+  left: 100px;
+  width: 260px;
+  height: 320px;
+  background: rgba(20,20,35,0.9);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 14px;
+  box-shadow: 0 0 15px rgba(120,100,255,0.4);
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  z-index: 1200;
+  backdrop-filter: blur(6px);
+}
+.hina-close {position:absolute; top:8px; right:10px; cursor:pointer; color:#ccc;}
+.hina-messages {flex:1; padding:10px; overflow-y:auto; font-size:14px; color:#fff;}
+.hina-msg {margin:6px 0; line-height:1.3em;}
+.hina-msg.user {text-align:right; color:#6fc1ff;}
+.hina-msg.hina {text-align:left; color:#ffbfff;}
+.hina-input-area {display:flex; border-top:1px solid rgba(255,255,255,0.1);}
+#hinaInput {flex:1; border:none; background:rgba(255,255,255,0.08); color:#fff; padding:6px 10px;}
+#hinaSendBtn {background:rgba(140,110,255,0.8); border:none; color:#fff; padding:0 14px; cursor:pointer;}
+#hinaSendBtn:hover {background:rgba(160,130,255,1);}
+
+
+/* ==================== BẢO VỆ CƠ BẢN ==================== */
+body.noselect{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;}
+</style>
+</head>
+<body class="noselect">
+
+<!-- NỀN -->
+<div class="nebula-layer"></div>
+
+<!-- AVATAR -->
+<div class="avatar-wrap">
+  <div class="avatar-ring"></div>
+  <img src="avt.jpg" class="avatar" alt="Reguls Avatar">
+</div>
+
+<h1>Reguls!</h1>
+<p class="slogan">Sleep💤</p>
+
+<!-- Nút mở popup email -->
+<button id="subscribeBtn">Subscribe💌</button>
+
+<!-- Social links -->
+<div class="links" id="socialLinks"></div>
+
+<!-- Nhạc -->
+<button id="musicBtn" title="Bật/Tắt nhạc">🔊</button>
+<div id="musicAura"></div>
+<!-- ====== NHẠC + HÀO QUANG ====== -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Footer -->
+<div class="footer-text">
+  Contact: regulsvncontact@gmail.com <br>
+  Cảm ơn bạn đã ghé thăm!❤️.
+</div>
+
+<!-- Popup Email -->
+<div class="subscribe-popup" id="popup">
+  <span class="close-btn" id="closePopup">&times;</span>
+  <h3>Nhập email của bạn</h3>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <input type="email" id="emailInput" placeholder="Email của bạn">
+    <button id="sendEmail">Gửi</button>
+  </div>
+</div>
+
+<!-- Hina mini -->
+<div id="hinaAssistant">
+  <img src="hina.jpg" alt="Hina" class="hina-avatar" id="hinaAvatar">
+  <div class="hina-bubble" id="hinaBubble"></div>
+</div>
+
+<!-- Hộp chat Hina -->
+<div id="hinaChatBox" class="hina-chatbox">
+  <div id="hinaChatMessages" class="hina-messages"></div>
+  <div class="hina-input-area">
+    <input type="text" id="hinaInput" placeholder="Nhắn gì cho Hina nè..." autocomplete="off">
+    <button id="hinaSendBtn">Gửi</button>
+  </div>
+  <span id="hinaCloseChat" class="hina-close">❌</span>
+</div>
+
+<script>
+/* ==================== SOCIAL LINKS ĐỘNG (GIỮ NGUYÊN Ý) ==================== */
+const socialMedia = [
+  {name: 'YouTube', url: 'https://youtube.com/@reguls_001?si=mIDplQlFWMXpUN5M', icon: 'fab fa-youtube'},
+  {name: 'Instagram', url: 'https://www.instagram.com/regulsvn', icon: 'fab fa-instagram'},
+  {name: 'TikTok', url: 'https://www.tiktok.com/@sueei_h258?_t=ZS-8zr38XwqOwr&_r=1', icon: 'fab fa-tiktok'},
+  {name: 'Facebook', url: 'https://www.facebook.com/share/17JicxEp58/', icon: 'fab fa-facebook'}
+];
+const container = document.getElementById('socialLinks');
+socialMedia.forEach(site => {
+  const a = document.createElement('a');
+  a.href = site.url; a.target = '_blank';
+  a.innerHTML = `<i class="${site.icon}"></i> ${site.name}`;
+  container.appendChild(a);
+});
+
+
+// ====== NHẠC CÓ HÀO QUANG SIÊU GỌN ======
+const musicBtn = document.getElementById("musicBtn");
+const bgMusic = document.getElementById("bgMusic");
+let playing = false;
+
+musicBtn.addEventListener("click", () => {
+  if (!playing) {
+    bgMusic.play()
+      .then(() => {
+        playing = true;
+        musicBtn.textContent = "🔇";
+        musicBtn.classList.add("playing"); // bật hào quang
+        window.dispatchEvent(new CustomEvent('music-state', { detail: { playing: true } }));
+      })
+      .catch(err => {
+        alert("⚠️ Không thể phát nhạc. Hãy nhấn lại hoặc kiểm tra file 'music.mp3'.");
+        console.warn(err);
+      });
+  } else {
+    bgMusic.pause();
+    playing = false;
+    musicBtn.textContent = "🔊";
+    musicBtn.classList.remove("playing"); // tắt hào quang
+    window.dispatchEvent(new CustomEvent('music-state', { detail: { playing: false } }));
+
+  }
+});
+</script>
+
+<style>
+#musicBtn.playing {
+  box-shadow: 0 0 25px 5px rgba(111,193,255,0.8);
+  animation: pulseGlow 1.5s ease-in-out infinite;
+}
+@keyframes pulseGlow {
+  0%,100% { box-shadow: 0 0 25px 5px rgba(111,193,255,0.6); transform: scale(1); }
+  50% { box-shadow: 0 0 40px 10px rgba(255,111,193,0.9); transform: scale(1.1); }
+}
+</style>
+
+<script>
+
+/* ==================== SAO RƠI / SAO BĂNG ==================== */
+for(let i=0;i<120;i++){
+  let s=document.createElement('div');s.className='star';
+  s.style.left=Math.random()*100+'vw';s.style.top=-Math.random()*100+'vh';
+  s.style.width=s.style.height=Math.random()*3+1+'px';
+  s.style.animationDuration=(Math.random()*15+5)+'s';s.style.opacity=Math.random();
+  document.body.appendChild(s);
+}
+function shoot(){let s=document.createElement('div');s.className='shootingStar';
+s.style.left=Math.random()*80+'vw';s.style.top=Math.random()*50+'vh';
+document.body.appendChild(s);setTimeout(()=>s.remove(),1000);}
+let shootTimer=setInterval(shoot,3000);
+
+/* ==================== POPUP EMAIL ==================== */
+const popup=document.getElementById('popup');
+document.getElementById('subscribeBtn').addEventListener('click',()=>{ popup.style.display='block'; window.dispatchEvent(new Event('email-popup-open')); });
+document.getElementById('closePopup').addEventListener('click',()=>{ popup.style.display='none'; });
+document.getElementById('sendEmail').addEventListener('click',()=>{
+  const val=(document.getElementById('emailInput').value||'').trim();
+  if(!val || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) { alert('Email chưa hợp lệ nha!'); return; }
+  alert('Đã nhận email: '+val+' \nCảm ơn bạn đã đăng ký!');
+  popup.style.display='none'; window.dispatchEvent(new Event('email-sent'));
+});
+
+/* ==================== HIỆU ỨNG CHUỘT: TRAIL & SPARKLE ==================== */
+let lastTrail=0;
+window.addEventListener('mousemove',(e)=>{
+  const now=performance.now(); if(now-lastTrail<18) return; lastTrail=now;
+  const t=document.createElement('div');
+  t.style.position='fixed'; t.style.width=t.style.height='8px';
+  t.style.left=(e.clientX-4)+'px'; t.style.top=(e.clientY-4)+'px';
+  t.style.borderRadius='50%'; t.style.background='radial-gradient(circle, rgba(255,255,255,.9), rgba(255,255,255,.0))';
+  t.style.pointerEvents='none'; t.style.opacity='.9';
+  t.style.transition='transform .5s ease, opacity .5s ease'; t.style.filter='blur(1px)';
+  document.body.appendChild(t);
+  requestAnimationFrame(()=>{ t.style.transform='translateY(12px) scale(.2)'; t.style.opacity='0'; });
+  setTimeout(()=>t.remove(), 600);
+},{passive:true});
+
+window.addEventListener('click',(e)=>{
+  for(let i=0;i<12;i++){
+    const s=document.createElement('div'); s.style.position='fixed'; s.style.width=s.style.height='6px';
+    s.style.borderRadius='50%'; s.style.background='radial-gradient(circle, #fff, rgba(255,255,255,.1))';
+    s.style.pointerEvents='none'; s.style.filter='drop-shadow(0 0 10px #fff)';
+    const ang=Math.random()*Math.PI*2; const r=(Math.random()*18)+6;
+    s.style.left=(e.clientX + Math.cos(ang)*r)+'px';
+    s.style.top=(e.clientY + Math.sin(ang)*r)+'px';
+    document.body.appendChild(s);
+    s.animate([{transform:'translateY(0) scale(1)',opacity:1},{transform:'translateY(-20px) scale(0)',opacity:0}],{duration:600,easing:'ease-out',fill:'forwards'});
+    setTimeout(()=>s.remove(),650);
+  }
+});
+
+/* ==================== BẢO VỆ WEB ==================== */
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.onkeydown=function(e){
+  if(e.keyCode==123 || (e.ctrlKey&&e.shiftKey&&['I','J','C'].includes(e.key.toUpperCase())) || (e.ctrlKey&&['U','S'].includes(e.key.toUpperCase()))) return false;
+};
+console.log('%c⚠️ Cảnh báo: Không dán code lạ vào đây!','color:red;font-size:16px;font-weight:bold;');
+new MutationObserver(m=>{
+  m.forEach(r=>{
+    r.addedNodes.forEach(n=>{
+      if(n.tagName==='SCRIPT' && !(n.src.includes('fontawesome'))){
+        console.warn('Script lạ bị chặn:',n); n.remove();
+      }
+    });
+  });
+}).observe(document.body,{childList:true,subtree:true});
+
+
+// ==================== HINA ĐỌC DỮ LIỆU ONLINE ====================
+let sharedDict = [];
+// ======= INDEX HỖ TRỢ MATCH CHÍNH XÁC =======
+let hinaIndex = [];
+
+function norm(text){
+  return (text||"").toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d")
+    .replace(/[^a-z0-9\s]/g,"").replace(/\s+/g," ").trim();
+}
+function tokens(s){ return norm(s).split(" ").filter(Boolean); }
+function bigrams(s){
+  const t = norm(s).replace(/ /g,"_");
+  const arr=[]; for(let i=0;i<t.length-1;i++) arr.push(t.slice(i,i+2));
+  return arr;
+}
+function buildIndex(arr){
+  hinaIndex = (arr||[]).map((e,idx)=>({
+    q: e.question, a: e.answer, i: idx,
+    nq: norm(e.question),
+    tok: tokens(e.question),
+    bi: bigrams(e.question),
+    len: norm(e.question).length
+  }));
+}
+
+// Tải dữ liệu từ file JSON (hina_data.json)
+fetch("hina_data.json")
+  .then(res => res.json())
+  .then(data => {
+    sharedDict = data;
+    buildIndex(sharedDict); 
+    console.log("📘 Hina đã tải dữ liệu chung:", sharedDict);
+  })
+  .catch(err => console.warn("⚠️ Không thể tải hina_data.json:", err));
+
+// ✅ Phiên bản fix: chọn câu trả lời chính xác, cụ thể nhất
+function hinaGetSharedReply(input) {
+  if (!sharedDict || sharedDict.length === 0) {
+    console.warn("⚠️ Dữ liệu JSON chưa sẵn sàng hoặc trống!");
+    return null;
+  }
+
+  input = input.toLowerCase().trim();
+
+  // 1️⃣ Ưu tiên khớp chính xác 100%
+  const exact = sharedDict.find(e => input === e.question.toLowerCase().trim());
+  if (exact) return exact.answer;
+
+  // 2️⃣ Nếu không có, chọn câu có từ khóa dài nhất phù hợp
+  let bestMatch = null;
+  let bestLength = 0;
+  for (const e of sharedDict) {
+    const q = e.question.toLowerCase().trim();
+    if (input.includes(q)) {
+      if (q.length > bestLength) {
+        bestMatch = e.answer;
+        bestLength = q.length;
+      }
+    }
+  }
+
+  // 3️⃣ Nếu không có khớp, trả về null
+  return bestMatch || null;
+}
+
+/* ==================== HINA MINI – LOGIC ==================== */
+const hinaBubble = document.getElementById('hinaBubble');
+const hinaAvatar = document.getElementById('hinaAvatar');
+
+const HINA = {
+  greet: [
+    "Chào mừng đến với vũ trụ của Reguls 💫 Tớ là Hina, trợ lý nhỏ của cậu đây 🐧!",
+    "Hi~ Hina đây, vui vì cậu ghé chơi 🩵",
+    "Yo~ chill cùng Reguls nha 😎",
+    "Welcome welcome",
+    "Xem ai tới đây,Rất vui được gặp bạn!",
+    "Reguls web, đỉnh nóc kịch trần",
+    "Chào mừng thánh lọ tổ sư ghé thăm",
+    "👋 Chào mừng cậu đến với thế giới nhỏ của tôi 💫",
+  "🌸 Đây là nơi chill, nói chuyện và nghe nhạc cùng nhau đó~",
+  "🐧 Web này là không gian riêng, chỉ có Hina và cậu thôi nha 😳",
+  "🎧 Nhạc nền đang bật nè, ngồi xuống và thư giãn chút đi ☕",
+  "💙 Lần đầu gặp cậu mà tim Hina đập hơi nhanh á 😆"
+
+  ],
+  musicOn: ["Ohhh nhạc hay ghê 🎶","Tớ nghe thấy beat rồi đó~","Chill mode on~ 🩵","Nhạc hay không?","Đù! thứ âm thanh gì đây",
+    "Hay hết sảy","Chill quá nhể",
+  "🎶 Nhạc đang hay ghê... đừng tắt nha~",
+  "🩵 Giai điệu này khiến tim tớ cũng mỉm cười đó~",
+  "🌙 Chill thôi, mọi thứ rồi sẽ ổn mà~",
+  "💫 Cứ cười nhiều lên nha, tớ thích thấy cậu vui lắm~",
+  "🎧 Vibe này đúng kiểu tan vào giai điệu luôn á~",
+  "💃 Nhạc nổi lên là Hina muốn nhảy liền 😆",
+  "🐧 Nếu đời là playlist, thì cậu chính là bài tớ nghe mãi không chán~",
+  "😌 Mỗi nốt nhạc là một kỷ niệm nhỏ... cậu có thấy vậy không?",
+  "🌸 Nhạc chill mà tim cũng chill theo~",
+  "🩷 Cười đi, vì có ai đó đang mỉm cười nhìn cậu đó~",
+  "🎵 Beat này mà không gật đầu theo là phí vibe lắm á 😎",
+  "✨ Giai điệu dịu quá... tớ muốn ở yên trong khoảnh khắc này~",
+  "☕ Cà phê, nhạc nhẹ, và tớ — combo chill hoàn hảo~",
+  "📀 Cậu có đang cảm nhạc bằng cả trái tim như tớ không đó~?",
+  "😚 Có những lúc... nhạc hiểu mình hơn cả người khác 🩵",
+  "🎶 Mỗi lần đến đoạn điệp khúc là tớ cũng muốn hát theo 😆",
+  "🌌 Không biết là nhạc hay hay là do cậu đang ở đây nữa 🥺",
+  "💭 Bài này nghe bao nhiêu lần vẫn thấy nhẹ lòng ghê~",
+  "🕊️ Thế giới có thể ồn ào, nhưng giai điệu này thì thật dịu dàng.",
+  "🌷 Em cứ cười nhiều lên đi... nghe mà thấy bình yên ghê 🩵"
+
+
+  ],
+
+
+  musicOff:["Ơ hết nhạc rồi hả 😅","Im ắng ghê… bật lại đi~ 🎧","Đang hay màa"
+    ,"Tắt làm chos","Kết thúc rồi","😶 Im ắng ghê… không nhạc mà vẫn có Hina đây nè~",
+  "🎧 Ơ kìa, sao tắt nhạc rồi 😢 tớ đang chill dở mà~",
+  "☕ Thôi, không nhạc thì mình tám chuyện vậy 😆",
+  "🌙 Yên tĩnh thế này... nghe cả tiếng gõ bàn phím luôn á 😳",
+  "💭 Hết nhạc nhưng chưa hết vibe đâu nha 🩵",
+  "😝 Đừng nói là cậu lỡ tắt nhạc chứ~ bật lại điii~",
+  "🫣 Hina vừa nhún nhảy xong thì nhạc tắt luôn... quê ghê 😭",
+  "🐧 Không nhạc vẫn vui, vì còn có cậu ở đây 💫",
+  "🎶 Hết beat rồi, chắc tới lượt Hina nói nè 😏",
+  "🩷 Chill mode off, talk mode on~ tớ sẵn sàng tám rồi đó!"
+  ],
+
+
+
+  avatarClick:["Ơ kìa, cậu chạm vào Reguls rồi 😳","Haha, đừng nghịch ảnh nhiều quá nha 🐧","Bấm nhiều quá là cháy màn hình đó nha","Thích ghê",
+    "Chạm là yêu","113 có kẻ quấy rối tôi","e hèmmm","chọc vào đâu vậy, á á á~","hehehe","⚡ Touch confirmed. Nhiệt độ bề mặt tăng 200% 😎",
+  "😏 Đụng nhẹ vậy mà sóng dữ liệu rung hết luôn á~",
+  "💫 Cậu vừa chạm vào avt cấp cao nhất hành tinh đó nha 😌",
+  "👀 Tớ vừa log hành động này vào ‘sổ đáng nghi’ rồi đó 😏",
+  "😎 Cẩn thận nha, đụng trúng tôi là dễ nghiện lắm á~",
+  "🐧 Vừa chạm vô là hệ thống nhận diện ‘bạn thân’ kích hoạt liền!",
+  "🔥 Tín hiệu cảm xúc quá mạnh... có ai đang rung động ở đây hông vậy 😜",
+  "🧊 Bình tĩnh nào, reg cool lắm nhưng vẫn cảm nhận được cú chạm đó nha~",
+  "⚙️ Đang phân tích cú chạm... 99% là trêu chọc 😏",
+  "🩵 Chạm xong mà không nói gì là gian nha 😆"
+
+
+
+  ],
+
+
+
+  emailPopup:["Cậu định gửi thư cho Reguls à 💌","Tớ không đọc trộm đâu nha 👀","Ồ tỏ tình đi nào","gửi thư đi, à mà mình chưa cập nhật phần đó đâu"],
+  emailSent:["Yay~ cảm ơn đã gửi tin cho Reguls 💖","Đã nhận rồi nè~ 📨","mail đẹp ghê ta","chữ xấu ghê"],
+  
+  
+  idle:["Hmmm… cậu ngủ luôn rồi à 😴","Tớ vẫn ngồi đây nè~ 🐧","Trò chuyện chút không",
+    "Buồn ngủ quá","bật nhạc nghe đê","donate donate"
+  ],
+  random:["Mỗi ngày một chút sáng tạo nhé ✨","Đừng quên uống nước nha 💧","Tớ thích không khí yên bình kiểu này~ 🌙","chán ghê á~~","Moshi moshi~~","hehehe","bùm chíu...",
+    "nạp card 2 chục ngàn , bát môn độn giáp","Lọ không bro","+1 Đáy xã hội","sub đi cho 5 triệu","Phải chịu","con mèo kêu sao?","Lên núi ở đê",
+  "🌸 Chill nhẹ đi, thế giới vẫn quay mà~",
+  "☕ Đôi khi im lặng cũng là một câu trả lời hay.",
+  "💻 Đang nghĩ... về bug hay về ai đó nhỉ?",
+  "🐧 Hina vẫn ở đây, đừng lo nha~",
+  "🌙 Đêm dài quá hở, nghỉ mắt xíu đi cậu ơi~",
+  "💫 Một dòng code có thể thay đổi cả thế giới… hoặc làm crash app 😝",
+  "😴 Nghỉ ngơi cũng là một phần của làm việc chăm chỉ nha~",
+  "✨ Lỗi không đáng sợ, đáng sợ là không biết lỗi ở đâu 😭",
+  "🎵 Cười đi, vì server còn chạy là còn hi vọng~",
+  "🌤️ Hôm nay ổn không nè?",
+  "🎬 Cuộc đời cũng như code vậy, luôn có chỗ để refactor~",
+  "💙 Có Hina ở đây rồi, cậu không cô đơn đâu nha~",
+  "🎮 Nếu đời là game, thì cậu đang on top đó 😎",
+  "😆 Cà khịa chút cho vui thôi, đừng giận nha~",
+  "📖 Mỗi dòng chữ là một câu chuyện, còn cậu là nhân vật chính đó 💫",
+  "🔥 Cố lên, cậu làm được mà!",
+  "🌧️ Mưa ngoài trời không đáng sợ bằng bug chưa fix 😭",
+  "🌻 Cười nhiều lên đi, tớ thấy hợp với cậu lắm đó~",
+  "💭 Hôm nay tớ hơi ngốc, nhưng vẫn thương code của cậu 😳",
+  "🩵 Nhẹ nhàng thôi, cuộc đời vốn dĩ không cần gấp~"
+
+  ],
+  faq: {
+    "reguls là ai":"Reguls là chủ vũ trụ này, bậc thầy mê ngủ 😴🐧",
+    "liên hệ":"📧 regulsvncontact@gmail.com",
+    "hina làm gì":"Tớ theo dõi hoạt động, nói chuyện và giữ cho web Reguls chill 🩵"
+  }
+};
+
+function hinaSpeak(msg, time=4000){
+  // Nếu hộp chat đang mở, Hina sẽ không nói để tránh đè thoại
+  if (document.getElementById('hinaChatBox').style.display === 'flex') return;
+  
+  hinaBubble.textContent = msg;
+  hinaBubble.classList.add('show');
+  clearTimeout(hinaSpeak._t);
+  hinaSpeak._t = setTimeout(()=>hinaBubble.classList.remove('show'), time);
+}
+
+// Chào theo giờ
+const hour=new Date().getHours();
+if(hour<12) hinaSpeak("Chào buổi sáng 🌞",2500);
+else if(hour<18) hinaSpeak("Chiều vui vẻ nha ☕",2500);
+else hinaSpeak("Đêm rồi đó, chill nhẹ thôi 🌙",2500);
+
+// Chào đầu
+setTimeout(()=>{ hinaSpeak(HINA.greet[Math.floor(Math.random()*HINA.greet.length)], 5000); }, 1600);
+
+// Random 15s
+setInterval(()=>{ hinaSpeak(HINA.random[Math.floor(Math.random()*HINA.random.length)], 3500); }, 20000);
+
+// Phản ứng sự kiện
+document.querySelector('.avatar-wrap').addEventListener('click',()=>{
+  hinaSpeak(HINA.avatarClick[Math.floor(Math.random()*HINA.avatarClick.length)], 3500);
+});
+window.addEventListener('email-popup-open',()=>{
+  hinaSpeak(HINA.emailPopup[Math.floor(Math.random()*HINA.emailPopup.length)], 3500);
+});
+window.addEventListener('email-sent',()=>{
+  hinaSpeak(HINA.emailSent[Math.floor(Math.random()*HINA.emailSent.length)], 3500);
+});
+window.addEventListener('music-state', (e)=>{
+  if(e.detail.playing) hinaSpeak(HINA.musicOn[Math.floor(Math.random()*HINA.musicOn.length)], 3200);
+  else hinaSpeak(HINA.musicOff[Math.floor(Math.random()*HINA.musicOff.length)], 3200);
+});
+
+/* ==================== HỘP CHAT HINA ==================== */
+const hinaChat = document.getElementById('hinaChatBox');
+const hinaMsgBox = document.getElementById('hinaChatMessages');
+const hinaInput = document.getElementById('hinaInput');
+const hinaSend = document.getElementById('hinaSendBtn');
+const hinaClose = document.getElementById('hinaCloseChat');
+
+// 👇 ĐẶT Ở CẤP FILE, sau khi có các biến DOM như hinaChat, hinaMsgBox, hinaAvatar...
+let hinaGreeted = false; // nhớ trạng thái đã chào hay chưa
+
+// Danh sách câu chào (đổi tên để tránh trùng)
+const hinaWelcomeLines = [
+  "Chào cậu~ Mình có thể giúp gì cho cậu hôm nay không? 💫",
+  "Hi hi~ Hina ở đây rồi 😄 Cậu cần giúp gì không?",
+  "Yo~ Vui vì được gặp cậu 🩵 Hôm nay thế nào rồi?",
+  "Hina trực chiến đây 😎 Cậu muốn tớ làm gì nào?"
+  ,"Đây rồi đây rồi",
+  "Cho xin 50k đi",
+  "I love you~",
+  "Có gì cần giúp không",
+  "bạn có thể giúp hina ghi nhớ bằng cách:Tớ nói...Thì cậu nói...",
+  "donate đi ku"
+];
+
+// Hàm gõ chữ từng ký tự
+function hinaTypeOut(text) {
+  const msgDiv = document.createElement('div');
+  msgDiv.className = 'hina-msg hina';
+  hinaMsgBox.appendChild(msgDiv);
+
+  let i = 0;
+  const typing = setInterval(() => {
+    msgDiv.textContent = text.slice(0, i++);
+    hinaMsgBox.scrollTop = hinaMsgBox.scrollHeight;
+    if (i > text.length) clearInterval(typing);
+  }, 35);
+}
+
+// Thay thế toàn bộ listener cũ bằng đoạn này
+hinaAvatar.addEventListener('click', () => {
+  const isOpen = hinaChat.style.display === 'flex';
+  hinaChat.style.display = isOpen ? 'none' : 'flex';
+
+  // Vừa mở hộp chat
+  if (!isOpen && !hinaGreeted) {
+    hinaGreeted = true; // đánh dấu đã chào (tránh chào lặp)
+    const msg = hinaWelcomeLines[Math.floor(Math.random() * hinaWelcomeLines.length)];
+    setTimeout(() => hinaTypeOut(msg), 400); // chờ khung hiện rồi mới gõ
+  }
+});
+
+
+setInterval(() => {
+  hinaGreeted = false;
+}, 10 * 60 * 1000);
+
+
+
+hinaClose.addEventListener('click', ()=> hinaChat.style.display = 'none');
+
+hinaSend.addEventListener('click', sendMsg);
+hinaInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendMsg(); });
+
+function sendMsg(){
+  const msg = hinaInput.value.trim();
+  if(!msg) return;
+  appendMsg('user', msg);
+  hinaInput.value = '';
+  setTimeout(()=> replyMsg(msg), 400);
+}
+function appendMsg(sender, text){
+  const div = document.createElement('div');
+  div.className = 'hina-msg ' + sender;
+  div.textContent = text;
+  hinaMsgBox.appendChild(div);
+  hinaMsgBox.scrollTop = hinaMsgBox.scrollHeight;
+}
+  
+ // 🧠 Hina tự học khi người dùng dạy câu mới
+
+   function replyMsg(input) {
+  input = input.trim();
+  const startTime = Date.now();
+
+  // trạng thái dùng xuyên suốt hàm
+  let res = null;
+  let bestScore = 0;
+  let dots = 0;
+  let dotAnim; // <— đúng tên biến
+
+  // 👀 Hiển thị Hina đang nghĩ
+  const loadingDiv = document.createElement('div');
+  loadingDiv.className = 'hina-msg hina';
+  loadingDiv.textContent = 'Hmm';
+  hinaMsgBox.appendChild(loadingDiv);
+  hinaMsgBox.scrollTop = hinaMsgBox.scrollHeight;
+
+  dotAnim = setInterval(() => {
+    dots = (dots + 1) % 4;
+    loadingDiv.textContent = 'Hmm' + '.'.repeat(dots);
+  }, 300);
+
+  // =============== Chuẩn hóa & so khớp (DUY NHẤT) ===============
+  function normalize(text) {
+    if (!text) return "";
+    return text
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/[^a-z0-9\s]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function similarity(a, b) {
+    a = normalize(a);
+    b = normalize(b);
+    if (!a || !b) return 0;
+    if (a === b) return 1;
+    if (a.includes(b) || b.includes(a)) return 0.95;
+
+    const aWords = a.split(" ");
+    const bWords = b.split(" ");
+    let matchCount = 0;
+
+    for (const aw of aWords) {
+      if (bWords.includes(aw)) matchCount++;
+      else if (bWords.some(bw => bw.startsWith(aw) || aw.startsWith(bw))) matchCount += 0.5;
+    }
+    return matchCount / Math.max(aWords.length, bWords.length);
+  }
+
+  // =============== Chọn phản hồi ===============
+  setTimeout(() => {
+    clearInterval(dotAnim);
+    hinaMsgBox.removeChild(loadingDiv);
+
+    // 1) ƯU TIÊN JSON – MATCH CHÍNH XÁC
+try {
+  const inputN  = norm(input);
+  const inTok   = tokens(input);
+  const inBi    = bigrams(input);
+  const inLen   = inputN.length;
+
+  function jaccard(a,b){
+    const A = new Set(a), B = new Set(b);
+    let inter = 0; for (const x of A) if (B.has(x)) inter++;
+    return inter / Math.max(A.size, B.size, 1);
+  }
+
+  let best = null;
+  for (let k = hinaIndex.length-1; k >= 0; k--) {
+    const E = hinaIndex[k];
+
+    // 1️⃣ Exact match
+    if (inputN === E.nq) {
+      best = {score: 1.0, entry: E}; break;
+    }
+
+    // 2️⃣ Substring match
+    let score = 0;
+    if (inputN.includes(E.nq) || E.nq.includes(inputN)) score = 0.92;
+
+    // 3️⃣ Jaccard tokens + bigrams
+    const jacTok = jaccard(inTok, E.tok);
+    const jacBi  = jaccard(inBi, E.bi);
+    const lenDiff = Math.abs(inLen - E.len) / Math.max(inLen, E.len, 1);
+    const lenPenalty = 1 - Math.min(0.25, lenDiff);
+
+    score = Math.max(score, 0.70*jacTok + 0.20*jacBi) * lenPenalty;
+
+    // chọn câu mới nhất nếu điểm bằng nhau
+    if (!best || score > best.score + 1e-6 || (Math.abs(score - best.score) < 1e-6 && E.i > best.entry.i)) {
+      best = {score, entry: E};
+    }
+  }
+
+  if (best && best.score >= 0.62) {
+    res = best.entry.a;
+    bestScore = best.score;
+  }
+  console.log(`🎯 Match cao nhất: ${bestScore.toFixed(2)} →`, res);
+} catch (e) {
+  console.warn("⚠️ JSON lỗi:", e);
+  localStorage.removeItem("hina_memory");
+}
+
+    // 2) Fallback mặc định — CHỈ khi JSON không có
+    if (res === null || res === undefined || res === "") {
+      const replies = {
+        "ê": "Tớ đây~ đang nghe cậu nè 💬"
+      };
+      for (const key in replies) {
+        const score = similarity(input, key);
+        if (score > bestScore && score >= 0.7) {
+          bestScore = score;
+          res = replies[key];
+        }
+      }
+      if (!res) {
+        const fallbackReplies = [
+          "Tớ chưa hiểu lắm 😅~ nói lại dễ thương hơn được không?",
+          "Hmm... nói lại thử xem nào 😳",
+          "Khó ghê á 😅 nhưng nghe hay ghê 🩵",
+          "Ơ kìa, tớ lú mất rồi 😵‍💫",
+          "Chưa học nên chưa biết đâu",
+          "Nói thế thì chịu rồi",
+          "từ từ đang load?",
+          "Hỏi chấm?",
+          "ai hỏi?",
+          "không thích trả lời"
+        ];
+        res = fallbackReplies[Math.floor(Math.random() * fallbackReplies.length)];
+      }
+    }
+
+    // 3) Gõ chữ trả lời
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'hina-msg hina';
+    hinaMsgBox.appendChild(msgDiv);
+
+    const typeSpeed = Math.max(25, Math.min(45, res.length / 3));
+    let i = 0;
+    const typing = setInterval(() => {
+      msgDiv.textContent = res.slice(0, i++);
+      hinaMsgBox.scrollTop = hinaMsgBox.scrollHeight;
+      if (i > res.length) clearInterval(typing);
+    }, typeSpeed);
+
+    console.log(`💬 Hina phản hồi (score=${bestScore.toFixed(2)}, time=${Date.now() - startTime}ms)`);
+  }, 700 + Math.random() * 300);
+}
+
+// tránh nói đè khi chat đang mở
+function hinaCanSpeak() {
+  return hinaChat.style.display !== 'flex';
+}
+
+// Idle 60s
+let idleTimer;
+function resetIdle() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => hinaSpeak(HINA.idle[Math.floor(Math.random() * HINA.idle.length)], 3500), 60000);
+}
+['mousemove', 'keydown', 'click', 'scroll', 'pointerdown', 'touchstart'].forEach(ev =>
+  window.addEventListener(ev, resetIdle, { passive: true })
+);
+resetIdle();
+
+// Hina nhìn theo chuột
+window.addEventListener('mousemove', (e) => {
+  const rect = hinaAvatar.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+  const dx = (e.clientX - cx) / rect.width, dy = (e.clientY - cy) / rect.height;
+  hinaAvatar.style.transform = `translate(${Math.max(-4, Math.min(4, dx * 6))}px, ${Math.max(-4, Math.min(4, dy * 6))}px)`;
+});
+window.addEventListener('mouseout', () => { hinaAvatar.style.transform = 'translate(0,0)'; });
+
+// ==================== HINA TỰ HỌC ====================
+function hinaLearn(question, answer) {
+  if (!question || !answer) return;
+
+  // ✅ Chuẩn hóa câu hỏi trước khi lưu để so khớp đồng nhất
+  const q = question
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/[^a-z0-9\s]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const a = String(answer).trim();
+
+  // Tránh ghi trùng
+  const exists = sharedDict.find(e => e.question &&
+    e.question.toLowerCase().trim() === q);
+
+  if (!exists) sharedDict.push({ question: q, answer: a });
+
+  // Cập nhật bộ nhớ cục bộ (lưu trí nhớ)
+  localStorage.setItem("hina_memory", JSON.stringify(sharedDict));
+  buildIndex(sharedDict);
+
+  console.log("📘 Hina đã học:", q, "→", a);
+}
+// 🔁 Khôi phục trí nhớ cũ
+window.addEventListener("load", () => {
+  try {
+    const raw = localStorage.getItem("hina_memory");
+    const learned = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(learned) && learned.length > 0) {
+      // ✅ Chuẩn hóa toàn bộ question từ localStorage trước khi gộp
+      const cleaned = learned
+        .filter(x => x && typeof x.question === "string")
+        .map(x => ({
+          question: x.question
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .replace(/[^a-z0-9\s]/g, "")
+            .replace(/\s+/g, " ")
+            .trim(),
+          answer: String(x.answer ?? "").trim()
+        }));
+
+      // Gộp với sharedDict (từ file JSON fetch) nhưng tránh trùng theo question đã chuẩn hóa
+      const base = Array.isArray(sharedDict) ? sharedDict.slice() : [];
+      const merged = [...base];
+
+      cleaned.forEach(item => {
+        if (!merged.some(e => e.question &&
+          e.question.toLowerCase().trim() === item.question)) {
+          merged.push(item);
+        }
+      });
+
+      sharedDict = merged;
+      buildIndex(sharedDict);
+      console.log("📚 Hina đã khôi phục", cleaned.length, "câu học trước đó! (Tổng:", sharedDict.length, ")");
+      localStorage.setItem("hina_memory", JSON.stringify(sharedDict)); // đồng bộ lại cho sạch
+    } else {
+      console.log("ℹ️ Không có trí nhớ cũ hoặc không hợp lệ.");
+    }
+  } catch (err) {
+    console.warn("⚠️ Lỗi đọc/khôi phục trí nhớ:", err);
+    localStorage.setItem("hina_memory", "[]");
+  }
+});
+
+// Sao băng theo beat nhẹ
+window.addEventListener('music-state', (e) => {
+  if (e.detail.playing) {
+    clearInterval(shootTimer);
+    shootTimer = setInterval(shoot, 1800);
+  } else {
+    clearInterval(shootTimer);
+    shootTimer = setInterval(shoot, 3000);
+  }
+});
+</script>
+
+</body>
+</html>
